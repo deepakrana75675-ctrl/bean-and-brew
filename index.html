@@ -1,0 +1,123 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#f7f5f0">
+  <title>Bean & Brew | Cafe</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+  <!-- HEADER -->
+  <header class="hero">
+    <p class="eyebrow">COFFEE · FOOD · MOMENTS</p>
+
+    <h1>Bean <span>&</span> Brew</h1>
+
+    <p class="tagline">A little pause in your everyday.</p>
+  </header>
+
+  <main>
+
+    <!-- MENU INTRO -->
+    <section class="menu-intro">
+      <p class="eyebrow">MADE FRESH, SERVED WITH LOVE</p>
+      <h2>Explore our menu.</h2>
+      <p>Find something wonderful for your day.</p>
+    </section>
+
+    <!-- SEARCH -->
+    <div class="search-wrapper">
+      <span>⌕</span>
+      <input
+        type="search"
+        id="search"
+        placeholder="Search food and drinks..."
+      >
+    </div>
+
+    <!-- CATEGORIES -->
+    <div id="categories" class="categories"></div>
+
+    <!-- MENU -->
+    <section id="menu" class="menu"></section>
+
+    <!-- CART -->
+    <section id="cart-section" class="cart-section">
+
+      <div class="cart-heading">
+        <div>
+          <p class="eyebrow">YOUR SELECTION</p>
+          <h2>Your Cart</h2>
+        </div>
+
+        <span id="cart-count" class="cart-count">0</span>
+      </div>
+
+      <div id="cart-items"></div>
+
+      <div class="cart-total">
+        <span>Total amount</span>
+        <strong>₹<span id="cart-total">0</span></strong>
+      </div>
+
+      <!-- CUSTOMER DETAILS -->
+      <div class="customer-details">
+
+        <h3>Order details</h3>
+
+        <input
+          type="text"
+          id="customer-name"
+          placeholder="Your name"
+        >
+
+        <input
+          type="text"
+          id="table-number"
+          placeholder="Table number"
+        >
+
+        <button id="order-btn">
+          Place order on WhatsApp
+        </button>
+
+        <p class="order-note">
+          Freshly prepared, just for you.
+        </p>
+
+      </div>
+
+    </section>
+
+  </main>
+
+  <!-- FLOATING CART -->
+  <div id="floating-cart" class="floating-cart">
+
+    <div class="floating-info">
+      <strong id="floating-count">0 items</strong>
+      <span id="floating-total">₹0</span>
+    </div>
+
+    <button id="view-cart-btn">
+      View cart →
+    </button>
+
+  </div>
+
+  <!-- FOOTER -->
+  <footer>
+    <h3>Bean & Brew</h3>
+    <p>Good food. Good coffee. Good company.</p>
+    <span>© 2026 Bean & Brew Cafe</span>
+  </footer>
+
+  <script src="script.js"></script>
+
+</body>
+</html>
