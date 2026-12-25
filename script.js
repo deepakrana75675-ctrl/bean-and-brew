@@ -22,7 +22,7 @@ const foods = [
     category: "Burgers",
     price: 179,
     description: "A delicious burger with melted cheese.",
-    image: "https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=600" },
+    image: "https://images.unsplash.com/photo-1553979459-d2229ba7433a?w=600"
   {
     name: "Margherita Pizza",
     category: "Pizza",
@@ -49,10 +49,10 @@ const foods = [
     category: "Drinks",
     price: 79,
     description: "Refreshing lemon drink.",
-    image: "https://images.unsplash.com/photo-1513558161293-cdaf765edfd4?w=600"
+    image: "https://images.unsplash.com/photo-1507281549113-040fcfef650e?w=600"
   },
   {
-    name: "French Fries",
+    name: "French Friesimage:
     category: "Snacks",
     price: 119,
     description: "Crispy golden potato fries.",
