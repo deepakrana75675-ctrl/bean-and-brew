@@ -1,123 +1,109 @@
-
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#f7f5f0">
-  <title>Bean & Brew | Cafe</title>
+  <title>Bean & Brew Cafe | Digital Menu</title>
+  <meta name="description" content="Explore the Bean & Brew Cafe menu and order your favourites.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
 </head>
-
 <body>
 
-  <!-- HEADER -->
   <header class="hero">
-    <p class="eyebrow">COFFEE · FOOD · MOMENTS</p>
-
-    <h1>Bean <span>&</span> Brew</h1>
-
-    <p class="tagline">A little pause in your everyday.</p>
+    <div class="hero-inner">
+      <p class="eyebrow">GOOD FOOD · GOOD MOOD</p>
+      <h1>Bean <span>&</span> Brew</h1>
+      <p class="tagline">A little pause. A lot of flavour.</p>
+    </div>
   </header>
 
-  <main>
+  <main class="container">
 
-    <!-- MENU INTRO -->
     <section class="menu-intro">
-      <p class="eyebrow">MADE FRESH, SERVED WITH LOVE</p>
-      <h2>Explore our menu.</h2>
-      <p>Find something wonderful for your day.</p>
+      <p class="section-kicker">OUR MENU</p>
+      <h2>Made for your cravings.</h2>
+      <p>Freshly prepared favourites, made with care.</p>
     </section>
 
-    <!-- SEARCH -->
-    <div class="search-wrapper">
-      <span>⌕</span>
+    <section class="search-wrapper">
+      <span class="search-icon">⌕</span>
       <input
         type="search"
         id="search"
-        placeholder="Search food and drinks..."
+        placeholder="Search your favourites..."
+        aria-label="Search menu"
       >
-    </div>
+    </section>
 
-    <!-- CATEGORIES -->
-    <div id="categories" class="categories"></div>
+    <nav id="categories" class="categories" aria-label="Menu categories"></nav>
 
-    <!-- MENU -->
-    <section id="menu" class="menu"></section>
+    <section id="menu" class="menu" aria-live="polite"></section>
 
-    <!-- CART -->
     <section id="cart-section" class="cart-section">
-
       <div class="cart-heading">
         <div>
-          <p class="eyebrow">YOUR SELECTION</p>
-          <h2>Your Cart</h2>
+          <p class="section-kicker">YOUR SELECTION</p>
+          <h2>Your Cart <span id="cart-count">(0)</span></h2>
         </div>
-
-        <span id="cart-count" class="cart-count">0</span>
+        <span class="cart-symbol">♧</span>
       </div>
 
-      <div id="cart-items"></div>
-
-      <div class="cart-total">
-        <span>Total amount</span>
-        <strong>₹<span id="cart-total">0</span></strong>
+      <div id="cart-items" class="cart-items">
+        <p class="empty-cart">Your cart is waiting for something delicious.</p>
       </div>
 
-      <!-- CUSTOMER DETAILS -->
+      <div class="cart-total-row">
+        <span>Total</span>
+        <strong id="cart-total">₹0</strong>
+      </div>
+
       <div class="customer-details">
-
         <h3>Order details</h3>
-
+        <label for="customer-name">Your name</label>
         <input
           type="text"
           id="customer-name"
-          placeholder="Your name"
+          placeholder="Enter your name"
+          autocomplete="name"
         >
 
+        <label for="table-number">Table number</label>
         <input
           type="text"
           id="table-number"
-          placeholder="Table number"
+          placeholder="Enter your table number"
         >
 
-        <button id="order-btn">
+        <button id="order-btn" class="order-btn" type="button">
           Place order on WhatsApp
         </button>
-
-        <p class="order-note">
-          Freshly prepared, just for you.
-        </p>
-
+        <p class="order-note">Your order will be sent to the cafe on WhatsApp.</p>
       </div>
-
     </section>
 
   </main>
 
-  <!-- FLOATING CART -->
-  <div id="floating-cart" class="floating-cart">
+  <button id="floating-cart" class="floating-cart" type="button" hidden>
+    <span class="floating-cart-left">
+      <span class="floating-cart-icon">♧</span>
+      <span>
+        <strong>View cart</strong>
+        <small id="floating-count">0 items</small>
+      </span>
+    </span>
+    <strong id="floating-total">₹0</strong>
+  </button>
 
-    <div class="floating-info">
-      <strong id="floating-count">0 items</strong>
-      <span id="floating-total">₹0</span>
-    </div>
-
-    <button id="view-cart-btn">
-      View cart →
-    </button>
-
-  </div>
-
-  <!-- FOOTER -->
-  <footer>
-    <h3>Bean & Brew</h3>
-    <p>Good food. Good coffee. Good company.</p>
-    <span>© 2026 Bean & Brew Cafe</span>
+  <footer class="footer">
+    <h2>Bean <span>&</span> Brew</h2>
+    <p>Made with care. Served with love.</p>
+    <small>© 2026 Bean & Brew Cafe</small>
   </footer>
 
   <script src="script.js"></script>
-
 </body>
 </html>
