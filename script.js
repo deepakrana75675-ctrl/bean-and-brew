@@ -514,6 +514,28 @@ floatingCart.addEventListener("click", function () {
 // WHATSAPP ORDER
 // ==========================================
 
+let locationLink = "";
+
+document.getElementById("location-btn").addEventListener("click", function () {
+  const status = document.getElementById("location-status");
+  if (!navigator.geolocation) {
+    status.textContent = "Location isn't supported here. Please type your address.";
+    return;
+  }
+  status.textContent = "Getting your location...";
+  navigator.geolocation.getCurrentPosition(
+    ({ coords }) => {
+      locationLink = `https://maps.google.com/?q=${coords.latitude},${coords.longitude}`;
+      status.textContent = `✅ Location added (accurate to about ${Math.round(coords.accuracy)} m)`;
+    },
+    () => {
+      locationLink = "";
+      status.textContent = "Couldn't get your location. Allow access, or type your address.";
+    },
+    { enableHighAccuracy: true, timeout: 15000 }
+  );
+});
+
 orderButton.addEventListener("click", function () {
 
   if (cart.length === 0) {
@@ -524,11 +546,11 @@ orderButton.addEventListener("click", function () {
   const customerName =
     document.getElementById("customer-name").value.trim();
 
-  const tableNumber =
-    document.getElementById("table-number").value.trim();
+  const address =
+    document.getElementById("address").value.trim();
 
-  if (!customerName || !tableNumber) {
-    alert("Please enter your name and table number.");
+  if (!customerName || (!locationLink && !address)) {
+    alert("Please enter your name, and share your location or type your address.");
     return;
   }
 
@@ -540,22 +562,23 @@ orderButton.addEventListener("click", function () {
     return;
   }
 
-  let message = `Hello Bean & Brew Cafe!\n\n`;
+  let message = `🧾 *NEW ORDER*\n`;
+  message += `Name: ${customerName}\n\n`;
 
-  message += `Name: ${customerName}\n`;
-  message += `Table Number: ${tableNumber}\n\n`;
-
-  message += `My Order:\n`;
+  if (address) message = message.trimEnd() + `\nAddress: ${address}\n`;
+  if (locationLink) message = message.trimEnd() + `\n📍 ${locationLink}\n`;
+  message += `\n`;
 
   cart.forEach(item => {
-    message += `${item.name} x ${item.quantity} = ₹${item.price * item.quantity}\n`;
+    message += `${item.quantity} × ${item.name} - ₹${item.price * item.quantity}\n`;
   });
 
-  message += `\nTotal: ₹${getCartTotal()}`;
-  const note = document.getElementById("order-note").value.trim();
-  if (note) message += `\nInstructions: ${note}`;
+  message += `\n*Total: ₹${getCartTotal()}*`;
 
-  message += `\n\nThank you!`;
+  const note = document.getElementById("order-note").value.trim();
+  if (note) message += `\n📝 ${note}`;
+
+  message += `\n🕒 ${new Date().toLocaleTimeString("en-IN", { hour: "numeric", minute: "2-digit" })}`;
 
   const whatsappURL =
     `https://wa.me/${WHATSAPP_NUMBER.replace(/\D/g, "")}?text=${encodeURIComponent(message)}`;
@@ -639,6 +662,3 @@ async function start() {
 
 start();
 
-// Fill table number from the QR link, e.g. ?table=5
-const table = new URLSearchParams(location.search).get("table");
-if (table) document.getElementById("table-number").value = table;
