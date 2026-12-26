@@ -64,7 +64,7 @@ const foods = [
     price: 79,
     description: "Freshly prepared lemonade with a citrus twist.",
     emoji: "🍋",
-    image: "lemonade.jpg"
+   image: https://commons.wikimedia.org/wiki/Special:FilePath/Glass_of_lemonade.jpg?width=600
   },
   {
     id: 7,
