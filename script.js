@@ -1,9 +1,15 @@
-// Bean & Brew Cafe
-// Digital menu, cart and WhatsApp ordering
 
+// ==========================================
+// BEAN & BREW CAFE - MAIN JAVASCRIPT
+// ==========================================
+
+// Add the cafe's WhatsApp number here.
+// Include country code 91, without + or spaces.
 const WHATSAPP_NUMBER = "91XXXXXXXXXX";
-// Replace XXXXXXXXXX with the cafe's WhatsApp number.
-// Example format: 919876543210
+
+// ==========================================
+// FOOD MENU
+// ==========================================
 
 const foods = [
   {
@@ -11,7 +17,7 @@ const foods = [
     name: "Classic Burger",
     category: "Burgers",
     price: 149,
-    description: "Fresh vegetables and a delicious classic patty.",
+    description: "Fresh vegetables with a delicious burger patty.",
     emoji: "🍔",
     image: "https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=600"
   },
@@ -20,16 +26,16 @@ const foods = [
     name: "Cheese Burger",
     category: "Burgers",
     price: 179,
-    description: "A juicy burger layered with melted cheese.",
+    description: "A juicy burger with melted cheese.",
     emoji: "🍔",
-    image: "https://images.unsplash.com/photo-1553979459-d2229ba7433a?w=600"
+    image: "https://images.unsplash.com/photo-1550547660-d9450f859349?w=600"
   },
   {
     id: 3,
     name: "Margherita Pizza",
     category: "Pizza",
     price: 249,
-    description: "Classic pizza with cheese and fresh herbs.",
+    description: "Classic pizza with cheese and fresh basil.",
     emoji: "🍕",
     image: "https://images.unsplash.com/photo-1579751626657-72bc17010498?w=600"
   },
@@ -47,7 +53,7 @@ const foods = [
     name: "Cold Coffee",
     category: "Drinks",
     price: 99,
-    description: "Chilled, creamy coffee for a refreshing break.",
+    description: "Chilled creamy coffee for a refreshing break.",
     emoji: "☕",
     image: "https://images.unsplash.com/photo-1461023058943-07fcbe16d735?w=600"
   },
@@ -56,16 +62,16 @@ const foods = [
     name: "Fresh Lemonade",
     category: "Drinks",
     price: 79,
-    description: "Fresh lemon drink served chilled.",
+    description: "Freshly prepared lemonade with a citrus twist.",
     emoji: "🍋",
-    image: "https://images.unsplash.com/photo-1507281549113-040fcfef650e?w=600"
+    image: "https://images.unsplash.com/photo-1513558161293-cdaf765edfd4?w=600"
   },
   {
     id: 7,
     name: "French Fries",
     category: "Snacks",
     price: 119,
-    description: "Golden, crispy and lightly seasoned fries.",
+    description: "Golden crispy fries served fresh.",
     emoji: "🍟",
     image: "https://images.unsplash.com/photo-1573080496219-bb080dd4f877?w=600"
   },
@@ -74,14 +80,15 @@ const foods = [
     name: "Chocolate Cake",
     category: "Desserts",
     price: 129,
-    description: "Rich chocolate cake for a sweet finish.",
+    description: "Rich chocolate cake for your sweet cravings.",
     emoji: "🍰",
     image: "https://images.unsplash.com/photo-1578985545062-69928b1d9587?w=600"
   }
 ];
 
-let selectedCategory = "All";
-let cart = [];
+// ==========================================
+// HTML ELEMENTS
+// ==========================================
 
 const menuElement = document.getElementById("menu");
 const categoriesElement = document.getElementById("categories");
@@ -95,13 +102,27 @@ const floatingCart = document.getElementById("floating-cart");
 const floatingCount = document.getElementById("floating-count");
 const floatingTotal = document.getElementById("floating-total");
 
-const orderButton = document.getElementById("order-btn");
+const orderButton = document.getElementById("order-button");
 
-function formatPrice(amount) {
-  return "₹" + amount;
+// ==========================================
+// CART DATA
+// ==========================================
+
+let cart = [];
+let selectedCategory = "All";
+
+// ==========================================
+// PRICE FORMAT
+// ==========================================
+
+function formatPrice(price) {
+  return "₹" + price;
 }
 
-// Create category buttons
+// ==========================================
+// RENDER CATEGORIES
+// ==========================================
+
 function renderCategories() {
   const categories = [
     "All",
@@ -110,16 +131,19 @@ function renderCategories() {
 
   categoriesElement.innerHTML = categories.map(category => `
     <button
-      class="category-btn ${category === selectedCategory ? "active" : ""}"
-      data-category="${category}"
+      class="category-btn ${selectedCategory === category ? "active" : ""}"
       type="button"
+      data-category="${category}"
     >
       ${category}
     </button>
   `).join("");
 }
 
-// Display food cards
+// ==========================================
+// RENDER FOOD MENU
+// ==========================================
+
 function renderMenu() {
   const searchTerm = searchInput.value.toLowerCase().trim();
 
@@ -137,57 +161,112 @@ function renderMenu() {
 
   if (filteredFoods.length === 0) {
     menuElement.innerHTML = `
-      <p class="no-results">No matching items found. Try another search.</p>
+      <p class="no-results">
+        No matching items found. Try another search.
+      </p>
     `;
     return;
   }
 
-  menuElement.innerHTML = filteredFoods.map(food => `
-    <article class="menu-card">
-      <div class="menu-image">
-        <img
-          src="${food.image}"
-          alt="${food.name}"
-          loading="lazy"
-        >
-      </div>
+  menuElement.innerHTML = filteredFoods.map(food => {
+    const cartItem = cart.find(item => item.id === food.id);
+    const quantity = cartItem ? cartItem.quantity : 0;
 
-      <div class="menu-content">
-        <h3>${food.name}</h3>
-        <p class="menu-description">${food.description}</p>
+    return `
+      <article class="menu-card">
 
-        <div class="menu-bottom">
-          <span class="menu-price">${formatPrice(food.price)}</span>
-          <button
-            class="add-btn"
-            type="button"
-            data-add="${food.id}"
+        <div class="menu-image">
+          <img
+            src="${food.image}"
+            alt="${food.name}"
+            loading="lazy"
           >
-            + Add
-          </button>
         </div>
-      </div>
-    </article>
-  `).join("");
 
-  // Show a neat fallback if an external photo fails to load.
+        <div class="menu-content">
+
+          <h3>${food.name}</h3>
+
+          <p class="menu-description">
+            ${food.description}
+          </p>
+
+          <div class="menu-bottom">
+
+            <span class="menu-price">
+              ${formatPrice(food.price)}
+            </span>
+
+            ${
+              quantity === 0
+              ? `
+                <button
+                  class="add-btn"
+                  type="button"
+                  data-add="${food.id}"
+                >
+                  + Add
+                </button>
+              `
+              : `
+                <div class="quantity-controls">
+
+                  <button
+                    type="button"
+                    data-menu-minus="${food.id}"
+                    aria-label="Decrease quantity"
+                  >−</button>
+
+                  <span>${quantity}</span>
+
+                  <button
+                    type="button"
+                    data-menu-plus="${food.id}"
+                    aria-label="Increase quantity"
+                  >+</button>
+
+                </div>
+              `
+            }
+
+          </div>
+
+        </div>
+      </article>
+    `;
+  }).join("");
+
+  // Image fallback
   menuElement.querySelectorAll(".menu-image img").forEach(img => {
+
     img.addEventListener("error", function () {
-      const food = filteredFoods.find(item => item.name === img.alt);
+      const food = filteredFoods.find(
+        item => item.name === img.alt
+      );
 
       const fallback = document.createElement("div");
       fallback.className = "image-fallback";
-      fallback.innerHTML = `
-        <span>${food ? food.emoji : "🍽️"}</span>
-        <small>${food ? food.name : "Bean & Brew"}</small>
-      `;
+
+      const emoji = document.createElement("span");
+      emoji.textContent = food ? food.emoji : "🍽️";
+
+      const name = document.createElement("small");
+      name.textContent = food ? food.name : "Bean & Brew";
+
+      fallback.appendChild(emoji);
+      fallback.appendChild(name);
 
       img.replaceWith(fallback);
+
     }, { once: true });
+
   });
 }
 
-// Add item to cart
+// ==========================================
+// ADD ITEM TO CART
+// ==========================================
+
 function addToCart(id) {
   const food = foods.find(item => item.id === id);
 
@@ -196,7 +275,7 @@ function addToCart(id) {
   const existingItem = cart.find(item => item.id === id);
 
   if (existingItem) {
-    existingItem.quantity += 1;
+    existingItem.quantity++;
   } else {
     cart.push({
       ...food,
@@ -207,7 +286,10 @@ function addToCart(id) {
   updateDisplay();
 }
 
-// Change item quantity
+// ==========================================
+// CHANGE ITEM QUANTITY
+// ==========================================
+
 function changeQuantity(id, change) {
   const item = cart.find(product => product.id === id);
 
@@ -222,10 +304,20 @@ function changeQuantity(id, change) {
   updateDisplay();
 }
 
-// Calculate cart totals
+// ==========================================
+// CART COUNT
+// ==========================================
+
 function getCartCount() {
-  return cart.reduce((total, item) => total + item.quantity, 0);
+  return cart.reduce(
+    (total, item) => total + item.quantity,
+    0
+  );
 }
+
+// ==========================================
+// CART TOTAL
+// ==========================================
 
 function getCartTotal() {
   return cart.reduce(
@@ -234,23 +326,32 @@ function getCartTotal() {
   );
 }
 
-// Render cart
+// ==========================================
+// RENDER CART
+// ==========================================
+
 function renderCart() {
+
   if (cart.length === 0) {
+
     cartItemsElement.innerHTML = `
       <p class="empty-cart">
         Your cart is waiting for something delicious.
       </p>
     `;
+
   } else {
+
     cartItemsElement.innerHTML = cart.map(item => `
       <div class="cart-item">
+
         <div class="cart-item-info">
           <h4>${item.name}</h4>
           <p>${formatPrice(item.price)} each</p>
         </div>
 
         <div class="quantity-controls">
+
           <button
             type="button"
             data-minus="${item.id}"
@@ -264,18 +365,26 @@ function renderCart() {
             data-plus="${item.id}"
             aria-label="Add one ${item.name}"
           >+</button>
+
         </div>
+
       </div>
     `).join("");
+
   }
 }
 
-// Update every cart display
+// ==========================================
+// UPDATE EVERYTHING
+// ==========================================
+
 function updateDisplay() {
+
   const count = getCartCount();
   const total = getCartTotal();
 
   renderCart();
+  renderMenu();
 
   cartCountElement.textContent = `(${count})`;
   cartTotalElement.textContent = formatPrice(total);
@@ -288,8 +397,12 @@ function updateDisplay() {
   floatingCart.hidden = count === 0;
 }
 
-// Handle category selection
+// ==========================================
+// CATEGORY BUTTONS
+// ==========================================
+
 categoriesElement.addEventListener("click", function (event) {
+
   const button = event.target.closest("[data-category]");
 
   if (!button) return;
@@ -298,19 +411,39 @@ categoriesElement.addEventListener("click", function (event) {
 
   renderCategories();
   renderMenu();
+
 });
 
-// Handle Add buttons
+// ==========================================
+// MENU ADD AND QUANTITY BUTTONS
+// ==========================================
+
 menuElement.addEventListener("click", function (event) {
-  const button = event.target.closest("[data-add]");
 
-  if (!button) return;
+  const addButton = event.target.closest("[data-add]");
+  const plusButton = event.target.closest("[data-menu-plus]");
+  const minusButton = event.target.closest("[data-menu-minus]");
 
-  addToCart(Number(button.dataset.add));
+  if (addButton) {
+    addToCart(Number(addButton.dataset.add));
+  }
+
+  if (plusButton) {
+    changeQuantity(Number(plusButton.dataset.menuPlus), 1);
+  }
+
+  if (minusButton) {
+    changeQuantity(Number(minusButton.dataset.menuMinus), -1);
+  }
+
 });
 
-// Handle quantity buttons
+// ==========================================
+// CART QUANTITY BUTTONS
+// ==========================================
+
 cartItemsElement.addEventListener("click", function (event) {
+
   const plusButton = event.target.closest("[data-plus]");
   const minusButton = event.target.closest("[data-minus]");
 
@@ -321,20 +454,33 @@ cartItemsElement.addEventListener("click", function (event) {
   if (minusButton) {
     changeQuantity(Number(minusButton.dataset.minus), -1);
   }
+
 });
 
-// Search menu
+// ==========================================
+// SEARCH
+// ==========================================
+
 searchInput.addEventListener("input", renderMenu);
 
-// Floating cart scroll
+// ==========================================
+// FLOATING CART
+// ==========================================
+
 floatingCart.addEventListener("click", function () {
+
   document.getElementById("cart-section").scrollIntoView({
     behavior: "smooth"
   });
+
 });
 
-// WhatsApp order
+// ==========================================
+// WHATSAPP ORDER
+// ==========================================
+
 orderButton.addEventListener("click", function () {
+
   if (cart.length === 0) {
     alert("Please add at least one item to your cart.");
     return;
@@ -351,15 +497,19 @@ orderButton.addEventListener("click", function () {
     return;
   }
 
-  if (!/^\d{10,15}$/.test(WHATSAPP_NUMBER.replace(/\D/g, "")) ||
-      WHATSAPP_NUMBER.includes("X")) {
+  if (
+    !/^\d{10,15}$/.test(WHATSAPP_NUMBER.replace(/\D/g, "")) ||
+    WHATSAPP_NUMBER.includes("X")
+  ) {
     alert("Please add the cafe's WhatsApp number in script.js first.");
     return;
   }
 
   let message = `Hello Bean & Brew Cafe!\n\n`;
+
   message += `Name: ${customerName}\n`;
   message += `Table Number: ${tableNumber}\n\n`;
+
   message += `My Order:\n`;
 
   cart.forEach(item => {
@@ -373,9 +523,13 @@ orderButton.addEventListener("click", function () {
     `https://wa.me/${WHATSAPP_NUMBER.replace(/\D/g, "")}?text=${encodeURIComponent(message)}`;
 
   window.open(whatsappURL, "_blank");
+
 });
 
-// Initial setup
+// ==========================================
+// INITIALIZE WEBSITE
+// ==========================================
+
 renderCategories();
 renderMenu();
 updateDisplay();
