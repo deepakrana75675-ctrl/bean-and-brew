@@ -16,6 +16,7 @@ const foods = [
     id: 1,
     name: "Classic Burger",
     category: "Burgers",
+    veg: "", // "veg" or "non-veg"
     price: 149,
     description: "Fresh vegetables with a delicious burger patty.",
     emoji: "🍔",
@@ -25,6 +26,7 @@ const foods = [
     id: 2,
     name: "Cheese Burger",
     category: "Burgers",
+    veg: "", // "veg" or "non-veg"
     price: 179,
     description: "A juicy burger with melted cheese.",
     emoji: "🍔",
@@ -34,6 +36,7 @@ const foods = [
     id: 3,
     name: "Margherita Pizza",
     category: "Pizza",
+    veg: "", // "veg" or "non-veg"
     price: 249,
     description: "Classic pizza with cheese and fresh basil.",
     emoji: "🍕",
@@ -43,6 +46,7 @@ const foods = [
     id: 4,
     name: "Farmhouse Pizza",
     category: "Pizza",
+    veg: "", // "veg" or "non-veg"
     price: 299,
     description: "Loaded with fresh vegetables and cheese.",
     emoji: "🍕",
@@ -52,6 +56,7 @@ const foods = [
     id: 5,
     name: "Cold Coffee",
     category: "Drinks",
+    veg: "", // "veg" or "non-veg"
     price: 99,
     description: "Chilled creamy coffee for a refreshing break.",
     emoji: "☕",
@@ -61,6 +66,7 @@ const foods = [
     id: 6,
     name: "Fresh Lemonade",
     category: "Drinks",
+    veg: "", // "veg" or "non-veg"
     price: 79,
     description: "Freshly prepared lemonade with a citrus twist.",
     emoji: "🍋",
@@ -70,6 +76,7 @@ const foods = [
     id: 7,
     name: "French Fries",
     category: "Snacks",
+    veg: "", // "veg" or "non-veg"
     price: 119,
     description: "Golden crispy fries served fresh.",
     emoji: "🍟",
@@ -79,6 +86,7 @@ const foods = [
     id: 8,
     name: "Chocolate Cake",
     category: "Desserts",
+    veg: "", // "veg" or "non-veg"
     price: 129,
     description: "Rich chocolate cake for your sweet cravings.",
     emoji: "🍰",
@@ -109,6 +117,24 @@ const orderButton = document.getElementById("order-btn");
 // ==========================================
 
 let cart = [];
+try {
+  const saved = JSON.parse(localStorage.getItem("bb-cart")) || {};
+  if (Date.now() - saved.time < 3 * 60 * 60 * 1000) {
+    cart = saved.items.flatMap(({ id, quantity }) => {
+      const food = foods.find(item => item.id === id);
+      return food && quantity > 0 ? [{ ...food, quantity }] : [];
+    });
+  }
+} catch (e) { cart = []; }
+
+function saveCart() {
+  try {
+    localStorage.setItem("bb-cart", JSON.stringify({
+      time: Date.now(),
+      items: cart.map(({ id, quantity }) => ({ id, quantity }))
+    }));
+  } catch (e) {}
+}
 let selectedCategory = "All";
 
 // ==========================================
@@ -185,6 +211,7 @@ function renderMenu() {
 
         <div class="menu-content">
 
+          ${food.veg ? `<span class="food-tag ${food.veg}">${food.veg === "veg" ? "● Veg" : "▲ Non-veg"}</span>` : ""}
           <h3>${food.name}</h3>
 
           <p class="menu-description">
@@ -383,6 +410,7 @@ function updateDisplay() {
   const count = getCartCount();
   const total = getCartTotal();
 
+  saveCart();
   renderCart();
   renderMenu();
 
@@ -416,6 +444,131 @@ categoriesElement.addEventListener("click", function (event) {
 
 // ==========================================
 // MENU ADD AND QUANTITY BUTTONS
+// ==========================================
+
+menuElement.addEventListener("click", function (event) {
+
+  const addButton = event.target.closest("[data-add]");
+  const plusButton = event.target.closest("[data-menu-plus]");
+  const minusButton = event.target.closest("[data-menu-minus]");
+
+  if (addButton) {
+    addToCart(Number(addButton.dataset.add));
+  }
+
+  if (plusButton) {
+    changeQuantity(Number(plusButton.dataset.menuPlus), 1);
+  }
+
+  if (minusButton) {
+    changeQuantity(Number(minusButton.dataset.menuMinus), -1);
+  }
+
+});
+
+// ==========================================
+// CART QUANTITY BUTTONS
+// ==========================================
+
+cartItemsElement.addEventListener("click", function (event) {
+
+  const plusButton = event.target.closest("[data-plus]");
+  const minusButton = event.target.closest("[data-minus]");
+
+  if (plusButton) {
+    changeQuantity(Number(plusButton.dataset.plus), 1);
+  }
+
+  if (minusButton) {
+    changeQuantity(Number(minusButton.dataset.minus), -1);
+  }
+
+});
+
+// ==========================================
+// SEARCH
+// ==========================================
+
+searchInput.addEventListener("input", renderMenu);
+
+// ==========================================
+// FLOATING CART
+// ==========================================
+
+floatingCart.addEventListener("click", function () {
+
+  document.getElementById("cart-section").scrollIntoView({
+    behavior: "smooth"
+  });
+
+});
+
+// ==========================================
+// WHATSAPP ORDER
+// ==========================================
+
+orderButton.addEventListener("click", function () {
+
+  if (cart.length === 0) {
+    alert("Please add at least one item to your cart.");
+    return;
+  }
+
+  const customerName =
+    document.getElementById("customer-name").value.trim();
+
+  const tableNumber =
+    document.getElementById("table-number").value.trim();
+
+  if (!customerName || !tableNumber) {
+    alert("Please enter your name and table number.");
+    return;
+  }
+
+  if (
+    !/^\d{10,15}$/.test(WHATSAPP_NUMBER.replace(/\D/g, "")) ||
+    WHATSAPP_NUMBER.includes("X")
+  ) {
+    alert("Please add the cafe's WhatsApp number in script.js first.");
+    return;
+  }
+
+  let message = `Hello Bean & Brew Cafe!\n\n`;
+
+  message += `Name: ${customerName}\n`;
+  message += `Table Number: ${tableNumber}\n\n`;
+
+  message += `My Order:\n`;
+
+  cart.forEach(item => {
+    message += `${item.name} x ${item.quantity} = ₹${item.price * item.quantity}\n`;
+  });
+
+  message += `\nTotal: ₹${getCartTotal()}`;
+  const note = document.getElementById("order-note").value.trim();
+  if (note) message += `\nInstructions: ${note}`;
+
+  message += `\n\nThank you!`;
+
+  const whatsappURL =
+    `https://wa.me/${WHATSAPP_NUMBER.replace(/\D/g, "")}?text=${encodeURIComponent(message)}`;
+
+  window.open(whatsappURL, "_blank");
+
+});
+
+// ==========================================
+// INITIALIZE WEBSITE
+// ==========================================
+
+renderCategories();
+renderMenu();
+updateDisplay();
+
+// Fill table number from the QR link, e.g. ?table=5
+const table = new URLSearchParams(location.search).get("table");
+if (table) document.getElementById("table-number").value = table;
+BUTTONS
 // ==========================================
 
 menuElement.addEventListener("click", function (event) {
