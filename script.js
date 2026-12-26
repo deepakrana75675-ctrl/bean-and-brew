@@ -528,9 +528,13 @@ document.getElementById("location-btn").addEventListener("click", function () {
       locationLink = `https://maps.google.com/?q=${coords.latitude},${coords.longitude}`;
       status.textContent = `✅ Location added (accurate to about ${Math.round(coords.accuracy)} m)`;
     },
-    () => {
+    error => {
       locationLink = "";
-      status.textContent = "Couldn't get your location. Allow access, or type your address.";
+      const help = error.code === 1
+        ? "Location permission is blocked. Tap the icon beside the website address, open Permissions, allow Location, then refresh."
+        : "Please turn on your phone's Location (GPS) and tap the button again.";
+      status.textContent = help;
+      alert(help);
     },
     { enableHighAccuracy: true, timeout: 15000 }
   );
@@ -549,8 +553,8 @@ orderButton.addEventListener("click", function () {
   const address =
     document.getElementById("address").value.trim();
 
-  if (!customerName || (!locationLink && !address)) {
-    alert("Please enter your name, and share your location or type your address.");
+  if (!customerName || !locationLink) {
+    alert("Please enter your name and tap the Share my current location button before ordering.");
     return;
   }
 
