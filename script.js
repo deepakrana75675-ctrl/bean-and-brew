@@ -5,7 +5,7 @@
 
 // Add the cafe's WhatsApp number here.
 // Include country code 91, without + or spaces.
-const WHATSAPP_NUMBER = "91XXXXXXXXXX";
+const WHATSAPP_NUMBER = "917295906290";
 
 // ==========================================
 // FOOD MENU
@@ -102,7 +102,7 @@ const floatingCart = document.getElementById("floating-cart");
 const floatingCount = document.getElementById("floating-count");
 const floatingTotal = document.getElementById("floating-total");
 
-const orderButton = document.getElementById("order-button");
+const orderButton = document.getElementById("order-btn");
 
 // ==========================================
 // CART DATA
@@ -533,3 +533,7 @@ orderButton.addEventListener("click", function () {
 renderCategories();
 renderMenu();
 updateDisplay();
+
+// Fill table number from the QR link, e.g. ?table=5
+const table = new URLSearchParams(location.search).get("table");
+if (table) document.getElementById("table-number").value = table;
