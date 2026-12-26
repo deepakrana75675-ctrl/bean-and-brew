@@ -516,29 +516,63 @@ floatingCart.addEventListener("click", function () {
 
 let locationLink = "";
 
-document.getElementById("location-btn").addEventListener("click", function () {
-  const status = document.getElementById("location-status");
+const locationButton = document.getElementById("location-btn");
+const locationStatus = document.getElementById("location-status");
+
+// Pop-up that explains how to enable location, with a Try again button
+function showLocationPopup(message) {
+  const overlay = document.createElement("div");
+  overlay.className = "popup-overlay";
+  overlay.innerHTML = `
+    <div class="popup" role="dialog" aria-modal="true" aria-labelledby="popup-title">
+      <h3 id="popup-title">📍 Enable location</h3>
+      <p></p>
+      <button type="button" class="order-btn">Try again</button>
+      <button type="button" class="popup-close">Close</button>
+    </div>`;
+  overlay.querySelector("p").textContent = message;
+  overlay.querySelector(".order-btn").onclick = () => { overlay.remove(); getLocation(true); };
+  overlay.querySelector(".popup-close").onclick = () => overlay.remove();
+  document.body.appendChild(overlay);
+}
+
+function locationFailed(message) {
+  locationLink = "";
+  locationButton.disabled = false;
+  locationStatus.textContent = "Location not added yet.";
+  showLocationPopup(message);
+}
+
+function getLocation(precise) {
   if (!navigator.geolocation) {
-    status.textContent = "Location isn't supported here. Please type your address.";
+    locationFailed("This browser can't share location. Open this page in Chrome or Safari.");
     return;
   }
-  status.textContent = "Getting your location...";
+  locationButton.disabled = true;
+  locationStatus.textContent = "Getting your location...";
+
   navigator.geolocation.getCurrentPosition(
     ({ coords }) => {
       locationLink = `https://maps.google.com/?q=${coords.latitude},${coords.longitude}`;
-      status.textContent = `✅ Location added (accurate to about ${Math.round(coords.accuracy)} m)`;
+      locationButton.disabled = false;
+      locationButton.textContent = "✅ Location added - tap to update";
+      locationStatus.innerHTML = `Accurate to about ${Math.round(coords.accuracy)} m. <a href="${locationLink}" target="_blank" rel="noopener">Check on map</a>`;
     },
     error => {
-      locationLink = "";
-      const help = error.code === 1
-        ? "Location permission is blocked. Tap the icon beside the website address, open Permissions, allow Location, then refresh."
-        : "Please turn on your phone's Location (GPS) and tap the button again.";
-      status.textContent = help;
-      alert(help);
+      if (error.code === 1) {
+        locationFailed("Location is blocked. Tap the icon beside the website address, open Permissions, set Location to Allow and refresh. If you opened this inside another app, open it in Chrome or Safari.");
+      } else if (precise) {
+        // GPS is often weak indoors, so try again using Wi-Fi or mobile network
+        getLocation(false);
+      } else {
+        locationFailed("We couldn't find you. Swipe down from the top of your phone, turn Location on, then tap Try again.");
+      }
     },
-    { enableHighAccuracy: true, timeout: 15000 }
+    { enableHighAccuracy: precise, timeout: precise ? 10000 : 20000, maximumAge: precise ? 0 : 60000 }
   );
-});
+}
+
+locationButton.addEventListener("click", () => getLocation(true));
 
 orderButton.addEventListener("click", function () {
 
