@@ -9,7 +9,7 @@ const WHATSAPP_NUMBER = "917295906290";
 
 // Paste your published Google Sheet CSV link between the quotes.
 // While this is empty, the menu below is used.
-const SHEET_CSV_URL = "";
+const SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/1f7BdVaKHBdkTTMljenjw5dhsKrZ-0MEJijC4CWENQM8/gviz/tq?tqx=out:csv&headers=1";
 
 // ==========================================
 // FOOD MENU
