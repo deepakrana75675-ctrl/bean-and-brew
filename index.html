@@ -71,12 +71,12 @@
           autocomplete="name"
         >
 
-        <label for="table-number">Table number</label>
-        <input
-          type="text"
-          id="table-number"
-          placeholder="Enter your table number"
-        >
+        <label for="address">Street address</label>
+        <input type="text" id="address" placeholder="House no., street, landmark" autocomplete="street-address">
+
+        <label for="location-btn">Current location</label>
+        <button id="location-btn" class="order-btn" type="button">📍 Share my current location</button>
+        <p id="location-status" role="status"></p>
 
         <label for="order-note">Special instructions (optional)</label>
         <input type="text" id="order-note" placeholder="e.g. less spicy, no sugar" maxlength="200">
@@ -107,6 +107,6 @@
     <small>© 2026 Bean & Brew Cafe</small>
   </footer>
 
-  <script src="script.js?v=5"></script>
+  <script src="script.js?v=9"></script>
 </body>
 </html>
