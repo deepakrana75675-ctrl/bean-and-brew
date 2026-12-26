@@ -7,11 +7,15 @@
 // Include country code 91, without + or spaces.
 const WHATSAPP_NUMBER = "917295906290";
 
+// Paste your published Google Sheet CSV link between the quotes.
+// While this is empty, the menu below is used.
+const SHEET_CSV_URL = "";
+
 // ==========================================
 // FOOD MENU
 // ==========================================
 
-const foods = [
+let foods = [
   {
     id: 1,
     name: "Classic Burger",
@@ -117,6 +121,8 @@ const orderButton = document.getElementById("order-btn");
 // ==========================================
 
 let cart = [];
+
+function restoreCart() {
 try {
   const saved = JSON.parse(localStorage.getItem("bb-cart")) || {};
   if (Date.now() - saved.time < 3 * 60 * 60 * 1000) {
@@ -126,6 +132,7 @@ try {
     });
   }
 } catch (e) { cart = []; }
+}
 
 function saveCart() {
   try {
@@ -561,131 +568,76 @@ orderButton.addEventListener("click", function () {
 // INITIALIZE WEBSITE
 // ==========================================
 
-renderCategories();
-renderMenu();
-updateDisplay();
-
-// Fill table number from the QR link, e.g. ?table=5
-const table = new URLSearchParams(location.search).get("table");
-if (table) document.getElementById("table-number").value = table;
-BUTTONS
-// ==========================================
-
-menuElement.addEventListener("click", function (event) {
-
-  const addButton = event.target.closest("[data-add]");
-  const plusButton = event.target.closest("[data-menu-plus]");
-  const minusButton = event.target.closest("[data-menu-minus]");
-
-  if (addButton) {
-    addToCart(Number(addButton.dataset.add));
+function parseCSV(text) {
+  const rows = [[""]];
+  let quoted = false;
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    const row = rows[rows.length - 1];
+    if (quoted) {
+      if (c !== '"') row[row.length - 1] += c;
+      else if (text[i + 1] === '"') { row[row.length - 1] += c; i++; }
+      else quoted = false;
+    } else if (c === '"') quoted = true;
+    else if (c === ",") row.push("");
+    else if (c === "\n") rows.push([""]);
+    else if (c !== "\r") row[row.length - 1] += c;
   }
+  return rows;
+}
 
-  if (plusButton) {
-    changeQuantity(Number(plusButton.dataset.menuPlus), 1);
-  }
+function clean(value) {
+  // Swap characters that could break the page's HTML
+  return value.replace(/</g, "‹").replace(/>/g, "›").replace(/"/g, "”");
+}
 
-  if (minusButton) {
-    changeQuantity(Number(minusButton.dataset.menuMinus), -1);
-  }
+// The same dish name always gets the same id, even if rows move
+function makeId(name) {
+  return [...name].reduce((hash, ch) => (hash * 31 + ch.codePointAt(0)) >>> 0, 7);
+}
 
-});
+async function loadSheet() {
+  const response = await fetch(SHEET_CSV_URL, { cache: "no-store" });
+  if (!response.ok) throw new Error("Sheet not available");
+  const [header, ...rows] = parseCSV(await response.text());
+  const keys = header.map(key => key.trim().toLowerCase());
+  if (!keys.includes("name") || !keys.includes("price")) throw new Error("Wrong columns");
 
-// ==========================================
-// CART QUANTITY BUTTONS
-// ==========================================
-
-cartItemsElement.addEventListener("click", function (event) {
-
-  const plusButton = event.target.closest("[data-plus]");
-  const minusButton = event.target.closest("[data-minus]");
-
-  if (plusButton) {
-    changeQuantity(Number(plusButton.dataset.plus), 1);
-  }
-
-  if (minusButton) {
-    changeQuantity(Number(minusButton.dataset.minus), -1);
-  }
-
-});
-
-// ==========================================
-// SEARCH
-// ==========================================
-
-searchInput.addEventListener("input", renderMenu);
-
-// ==========================================
-// FLOATING CART
-// ==========================================
-
-floatingCart.addEventListener("click", function () {
-
-  document.getElementById("cart-section").scrollIntoView({
-    behavior: "smooth"
+  return rows.flatMap(row => {
+    const item = Object.fromEntries(keys.map((key, i) => [key, (row[i] || "").trim()]));
+    const price = Number(item.price.replace(/[₹,\s]/g, ""));
+    if (!item.name || !(price > 0) || (item.available || "").toLowerCase() === "no") return [];
+    const veg = (item.veg || "").toLowerCase();
+    return [{
+      id: makeId(item.name),
+      name: clean(item.name),
+      category: clean(item.category || "Menu"),
+      price,
+      description: clean(item.description || ""),
+      image: clean(item.image || ""),
+      veg: veg === "veg" || veg === "non-veg" ? veg : "",
+      emoji: "🍽️"
+    }];
   });
+}
 
-});
-
-// ==========================================
-// WHATSAPP ORDER
-// ==========================================
-
-orderButton.addEventListener("click", function () {
-
-  if (cart.length === 0) {
-    alert("Please add at least one item to your cart.");
-    return;
+async function start() {
+  if (SHEET_CSV_URL) {
+    menuElement.innerHTML = `<p class="no-results">Loading menu...</p>`;
+    try {
+      foods = await loadSheet();
+    } catch (error) {
+      // Never take orders at out-of-date prices
+      menuElement.innerHTML = `<p class="no-results">Menu couldn't load. Please refresh or ask our staff.</p>`;
+      return;
+    }
   }
+  restoreCart();
+  renderCategories();
+  updateDisplay();
+}
 
-  const customerName =
-    document.getElementById("customer-name").value.trim();
-
-  const tableNumber =
-    document.getElementById("table-number").value.trim();
-
-  if (!customerName || !tableNumber) {
-    alert("Please enter your name and table number.");
-    return;
-  }
-
-  if (
-    !/^\d{10,15}$/.test(WHATSAPP_NUMBER.replace(/\D/g, "")) ||
-    WHATSAPP_NUMBER.includes("X")
-  ) {
-    alert("Please add the cafe's WhatsApp number in script.js first.");
-    return;
-  }
-
-  let message = `Hello Bean & Brew Cafe!\n\n`;
-
-  message += `Name: ${customerName}\n`;
-  message += `Table Number: ${tableNumber}\n\n`;
-
-  message += `My Order:\n`;
-
-  cart.forEach(item => {
-    message += `${item.name} x ${item.quantity} = ₹${item.price * item.quantity}\n`;
-  });
-
-  message += `\nTotal: ₹${getCartTotal()}`;
-  message += `\n\nThank you!`;
-
-  const whatsappURL =
-    `https://wa.me/${WHATSAPP_NUMBER.replace(/\D/g, "")}?text=${encodeURIComponent(message)}`;
-
-  window.open(whatsappURL, "_blank");
-
-});
-
-// ==========================================
-// INITIALIZE WEBSITE
-// ==========================================
-
-renderCategories();
-renderMenu();
-updateDisplay();
+start();
 
 // Fill table number from the QR link, e.g. ?table=5
 const table = new URLSearchParams(location.search).get("table");
